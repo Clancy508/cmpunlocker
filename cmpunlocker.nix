@@ -122,29 +122,31 @@ in
     };
   };
 
-  boot.extraModprobeConfig = lib.mkIf gen2Enabled ''
-    options nvidia NVreg_RegistryDwords="RmForceEnableGen2=1;RMPcieLinkSpeed=0x1"
-  '';
+  config = {
+    boot.extraModprobeConfig = lib.mkIf gen2Enabled ''
+      options nvidia NVreg_RegistryDwords="RmForceEnableGen2=1;RMPcieLinkSpeed=0x1"
+    '';
 
-  systemd.services.cmpunlocker-gen2 = lib.mkIf gen2Enabled {
-    description = "CMP 170HX early-boot PCIe Gen2 retrain";
-    wantedBy = [ "sysinit.target" ];
-    after = [ "sysinit.target" ];
-    before = [ "basic.target" "multi-user.target" "graphical.target" ];
-    unitConfig = {
-      DefaultDependencies = false;
+    systemd.services.cmpunlocker-gen2 = lib.mkIf gen2Enabled {
+      description = "CMP 170HX early-boot PCIe Gen2 retrain";
+      wantedBy = [ "sysinit.target" ];
+      after = [ "sysinit.target" ];
+      before = [ "basic.target" "multi-user.target" "graphical.target" ];
+      unitConfig = {
+        DefaultDependencies = false;
+      };
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${pkgs.bash}/bin/bash ${gen2Hammer}";
+        TimeoutStartSec = "0";
+      };
     };
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "${pkgs.bash}/bin/bash ${gen2Hammer}";
-      TimeoutStartSec = "0";
-    };
-  };
 
-  hardware.nvidia = {
-    package = patchedNvidiaPackage;
-    nvidiaPersistenced = true;
-    open = true;
-    nvidiaSettings = false;
+    hardware.nvidia = {
+      package = patchedNvidiaPackage;
+      nvidiaPersistenced = true;
+      open = true;
+      nvidiaSettings = false;
+    };
   };
 }
