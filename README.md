@@ -86,6 +86,8 @@ hardware.cmpunlocker.memoryProfile = "8gb";
 hardware.cmpunlocker.memoryProfile = "10gb";
 ```
 
+PCIe Gen2 support is enabled by default: the module adds the NVIDIA module options and an early-boot retraining service. Disable it with `hardware.cmpunlocker.pcieGen2.enable = false;` if you want to leave link speed unchanged. The service uses `lspci`/`setpci` to retrain supported CMP 170HX links to Gen2 and logs to the system journal and `/var/log/gen2.log`.
+
 Rebuild and reboot after changing the driver configuration. Only force a profile when it matches the card's physical memory size.
 
 ## What Gets Unlocked
