@@ -7,7 +7,7 @@ let
   cmpunlockerSrc = pkgs.fetchFromGitHub {
     owner = "Clancy508";
     repo = "cmpunlocker";
-    rev = "93fa8581bfce835f68f6151f7e8981bed617c02a";
+    rev = "950e7fab06ad254fedffe5ec9db25381fc957fc5";
     hash = "sha256-ALT68O4LxYpueSDvmG9tS9rqB3i1qjtL1KF3XlUfkPE=";
   };
 
