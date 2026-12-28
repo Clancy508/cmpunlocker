@@ -27,22 +27,7 @@ let
     "ecc-reporting.patch"
   ];
 
-  cmpunlockerSourcePatchNames = [
-    "sec2-postbl-plm-ss-cfg.patch"
-    "booter-verify.patch"
-    "late-pma.patch"
-    "bar0-pramin-clamp.patch"
-    "ce-scrub-workarounds.patch"
-    "pcie-gen2.patch"
-    "name-string.patch"
-    "cmp-sku-mask.patch"
-    "ecc-enable.patch"
-    "ecc-fbpa-static.patch"
-    "ecc-reporting.patch"
-  ];
-
   cmpunlockerPatches = map (name: "${cmpunlockerSrc}/driver/patches/${name}") cmpunlockerPatchNames;
-  cmpunlockerSourcePatches = map (name: "${cmpunlockerSrc}/driver/patches/${name}") cmpunlockerSourcePatchNames;
 
   cmpProfileGeometry = {
     "8gb" = {
@@ -109,7 +94,7 @@ let
     persistencedSha256 = "sha256-aXmD2VY1RLlgAnlHhOUMWzvMyhI6JTClcFLm4imF/mA=";
     settingsSha256 = "sha256-000000000000000000000000000000000000=";
     patches = cmpunlockerPatches;
-    patchesOpen = cmpunlockerSourcePatches ++ cmpProfilePatch;
+    patchesOpen = cmpunlockerPatches ++ cmpProfilePatch;
   };
 in
 {
