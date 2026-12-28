@@ -14,7 +14,7 @@
   <tr>
     <td><a href="https://www.youtube.com/watch?v=pvSdeU13hKc" title=""><img src="https://github.com/user-attachments/assets/be0a9cab-19b6-47c4-91cd-cb6a98be406f"></a></td>
     <td><a href="https://www.tomshardware.com/pc-components/gpus/nvidia-crypto-mining-gpus-hacked-to-restore-locked-away-vram-in-order-to-feed-ai-boom-software-mod-unlocks-64gb-of-vram-on-usd250-cmp-170hx" title="Article by Tom's Hardware"><img src="https://github.com/user-attachments/assets/e801b2b3-3002-4346-a9ad-6b228ef62b6a"></a></td>
-    <td><a href="https://wccftech.com/nvidia-cmp-170hx-8-10-gb-prices-explode-over-1000-usd-as-tool-unlocks-hidden-64-80gb-vram/" title="Article by wccftech"><img src="https://github.com/user-attachments/assets/475b5acf-999b-430c-8ede-1c39e9fd6b97"></a></td>
+    <td><a href="https://wccftech.com/nvidia-cmp-170hx-8-10-gb-prices-explode-over-1000-usd-as-tool-unlocks-64-80gb-vram/" title="Article by wccftech"><img src="https://github.com/user-attachments/assets/475b5acf-999b-430c-8ede-1c39e9fd6b97"></a></td>
   </tr>
 </table>
 
@@ -75,6 +75,18 @@ sudo ./install.sh --profile=10gb   # 10GB card → 40GB unlock
 ```
 
 Then perform a reboot.
+
+## NixOS
+
+Import `cmpunlocker.nix` from your NixOS configuration. The default profile is `auto`, which selects the geometry from the GPU's PCI device ID. To force a profile, set one of:
+
+```nix
+hardware.cmpunlocker.memoryProfile = "8gb";
+# or
+hardware.cmpunlocker.memoryProfile = "10gb";
+```
+
+Rebuild and reboot after changing the driver configuration. Only force a profile when it matches the card's physical memory size.
 
 ## What Gets Unlocked
 
@@ -139,4 +151,4 @@ Please read [docs/CONTRIBUTING.md](https://github.com/amoghmunikote/cmpunlocker/
 
 ## Support & Community
 
-Having issues? Need help? Join our [Discord community](https://discord.gg/CdHSakKSFv) to discuss with other users and get support.
+Having issues? Need help? Join our [Discord community](https://discord.gg/CdHSakKSFv) to discuss and get support.
