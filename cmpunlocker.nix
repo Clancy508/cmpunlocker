@@ -96,7 +96,7 @@ let
     chmod +x "$out"
   '';
 
-  patchedNvidiaPackage = config.boot.kernelPackages.nvidiaPackages.mkDriver {
+  baseNvidiaPackage = config.boot.kernelPackages.nvidiaPackages.mkDriver {
     version = "615.78.08";
     sha256_64bit = "sha256-Pj9t3cLudnoIGFMAr3vjyyhuznZpjS3eNSRZl4LQf/4=";
     openSha256 = "sha256-rQHOOOY4KL92Ww3KDwh+j4eGU7oNAH8LutZC5wmFnPo=";
@@ -104,6 +104,18 @@ let
     settingsSha256 = "sha256-000000000000000000000000000000000000=";
     patches = cmpunlockerPatches;
     patchesOpen = cmpunlockerPatches ++ cmpProfilePatch;
+  };
+
+  patchedNvidiaPackage = baseNvidiaPackage // {
+    open = lib.mapNullable (
+      openPackage:
+      openPackage.overrideAttrs (old: {
+        makeFlags = (old.makeFlags or [ ]) ++ [
+          "NV_BUILD_USER=nix-builder"
+          "NV_BUILD_HOST=nix-builder"
+        ];
+      })
+    ) baseNvidiaPackage.open;
   };
 in
 {
