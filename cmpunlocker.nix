@@ -2,6 +2,7 @@
 
 let
   cmpProfile = config.hardware.cmpunlocker.memoryProfile;
+  gen2Enabled = config.hardware.cmpunlocker.pcieGen2.enable;
 
   cmpunlockerSrc = pkgs.fetchFromGitHub {
     owner = "Clancy508";
@@ -87,6 +88,14 @@ let
         '')
       ];
 
+  gen2Hammer = pkgs.runCommand "cmpunlocker-gen2-hammer" {
+    nativeBuildInputs = [ pkgs.gnused ];
+  } ''
+    sed 's|^PATH=.*$|PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.gawk pkgs.pciutils ]}|' \
+      ${cmpunlockerSrc}/tools/hammer.sh > "$out"
+    chmod +x "$out"
+  '';
+
   patchedNvidiaPackage = config.boot.kernelPackages.nvidiaPackages.mkDriver {
     version = "615.78.08";
     sha256_64bit = "sha256-Pj9t3cLudnoIGFMAr3vjyyhuznZpjS3eNSRZl4LQf/4=";
@@ -98,13 +107,38 @@ let
   };
 in
 {
-  options.hardware.cmpunlocker.memoryProfile = lib.mkOption {
-    type = lib.types.enum [ "auto" "8gb" "10gb" ];
-    default = "auto";
-    description = ''
-      CMP 170HX memory geometry. "auto" selects by PCI device ID; forcing a
-      profile builds the selected geometry for either supported CMP device ID.
-    '';
+  options.hardware.cmpunlocker = {
+    memoryProfile = lib.mkOption {
+      type = lib.types.enum [ "auto" "8gb" "10gb" ];
+      default = "auto";
+      description = ''
+        CMP 170HX memory geometry. "auto" selects the geometry from the GPU's
+        PCI device ID; forcing a profile builds it for either supported ID.
+      '';
+    };
+
+    pcieGen2.enable = lib.mkEnableOption "early-boot CMP 170HX PCIe Gen2 retraining" // {
+      default = true;
+    };
+  };
+
+  boot.extraModprobeConfig = lib.mkIf gen2Enabled ''
+    options nvidia NVreg_RegistryDwords="RmForceEnableGen2=1;RMPcieLinkSpeed=0x1"
+  '';
+
+  systemd.services.cmpunlocker-gen2 = lib.mkIf gen2Enabled {
+    description = "CMP 170HX early-boot PCIe Gen2 retrain";
+    wantedBy = [ "sysinit.target" ];
+    after = [ "sysinit.target" ];
+    before = [ "basic.target" "multi-user.target" "graphical.target" ];
+    unitConfig = {
+      DefaultDependencies = false;
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.bash}/bin/bash ${gen2Hammer}";
+      TimeoutStartSec = "0";
+    };
   };
 
   hardware.nvidia = {
