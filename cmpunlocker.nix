@@ -102,7 +102,6 @@ let
     openSha256 = "sha256-rQHOOOY4KL92Ww3KDwh+j4eGU7oNAH8LutZC5wmFnPo=";
     persistencedSha256 = "sha256-aXmD2VY1RLlgAnlHhOUMWzvMyhI6JTClcFLm4imF/mA=";
     settingsSha256 = "sha256-000000000000000000000000000000000000=";
-    patches = cmpunlockerPatches;
     patchesOpen = cmpunlockerPatches ++ cmpProfilePatch;
   };
 
